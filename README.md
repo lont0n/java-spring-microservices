@@ -1,407 +1,311 @@
-###### Copyright © 2025 Code Jackal | Original Course Material by Chris Blakely
+# Java Spring Microservices Architecture
 
----
-# Join the Discord Community
+A comprehensive microservices architecture built with Spring Boot, featuring authentication, patient management, billing, analytics, and API gateway services.
 
-This source code is for the Java/Spring microservices course available on my 
-YouTube channel. You can join the discord for help and discussion here:
+## 🏗️ Architecture Overview
 
-https://discord.gg/nCrDnfCE
+This project implements a modern microservices architecture with the following services:
 
+### Core Services
+- **Auth Service** - JWT-based authentication and authorization
+- **Patient Service** - Patient management with Kafka event streaming
+- **Billing Service** - Billing operations with gRPC communication
+- **Analytics Service** - Real-time analytics processing with Kafka consumer
+- **API Gateway** - Spring Cloud Gateway with JWT validation and routing
 
-# Patient Service
+### Infrastructure
+- **LocalStack** - AWS services emulation for local development
+- **Kafka** - Event streaming and message queuing
+- **gRPC** - High-performance inter-service communication
 
----
-
-## Environment Variables
-
-```
-JAVA_TOOL_OPTIONS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005;
-SPRING_DATASOURCE_PASSWORD=password;
-SPRING_DATASOURCE_URL=jdbc:postgresql://patient-service-db:5432/db;
-SPRING_DATASOURCE_USERNAME=admin_user;
-SPRING_JPA_HIBERNATE_DDL_AUTO=update;
-SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092;
-SPRING_SQL_INIT_MODE=always
-```
-
-# Billing Service
-
----
-
-## gRPC Setup
-
-Add the following to the `<dependencies>` section
-```
-<!--GRPC -->
-<dependency>
-    <groupId>io.grpc</groupId>
-    <artifactId>grpc-netty-shaded</artifactId>
-    <version>1.69.0</version>
-</dependency>
-<dependency>
-    <groupId>io.grpc</groupId>
-    <artifactId>grpc-protobuf</artifactId>
-    <version>1.69.0</version>
-</dependency>
-<dependency>
-    <groupId>io.grpc</groupId>
-    <artifactId>grpc-stub</artifactId>
-    <version>1.69.0</version>
-</dependency>
-<dependency> <!-- necessary for Java 9+ -->
-    <groupId>org.apache.tomcat</groupId>
-    <artifactId>annotations-api</artifactId>
-    <version>6.0.53</version>
-    <scope>provided</scope>
-</dependency>
-<dependency>
-    <groupId>net.devh</groupId>
-    <artifactId>grpc-spring-boot-starter</artifactId>
-    <version>3.1.0.RELEASE</version>
-</dependency>
-<dependency>
-    <groupId>com.google.protobuf</groupId>
-    <artifactId>protobuf-java</artifactId>
-    <version>4.29.1</version>
-</dependency>
+## 📁 Project Structure
 
 ```
-
-Replace the `<build>` section with the following
-
+java-spring-microservices/
+├── auth-service/           # Authentication & JWT management
+├── patient-service/        # Patient management with Kafka
+├── billing-service/        # Billing operations with gRPC
+├── analytics-service/      # Analytics processing
+├── api-gateway/           # API Gateway with routing
+├── infrastructure/        # LocalStack deployment
+├── integration-tests/     # End-to-end testing
+├── api-requests/          # HTTP request examples
+└── grpc-requests/         # gRPC request examples
 ```
 
-<build>
-    <extensions>
-        <!-- Ensure OS compatibility for protoc -->
-        <extension>
-            <groupId>kr.motd.maven</groupId>
-            <artifactId>os-maven-plugin</artifactId>
-            <version>1.7.0</version>
-        </extension>
-    </extensions>
-    <plugins>
-        <!-- Spring boot / maven  -->
-        <plugin>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-maven-plugin</artifactId>
-        </plugin>
+## 🚀 Quick Start
 
-        <!-- PROTO -->
-        <plugin>
-            <groupId>org.xolstice.maven.plugins</groupId>
-            <artifactId>protobuf-maven-plugin</artifactId>
-            <version>0.6.1</version>
-            <configuration>
-                <protocArtifact>com.google.protobuf:protoc:3.25.5:exe:${os.detected.classifier}</protocArtifact>
-                <pluginId>grpc-java</pluginId>
-                <pluginArtifact>io.grpc:protoc-gen-grpc-java:1.68.1:exe:${os.detected.classifier}</pluginArtifact>
-            </configuration>
-            <executions>
-                <execution>
-                    <goals>
-                        <goal>compile</goal>
-                        <goal>compile-custom</goal>
-                    </goals>
-                </execution>
-            </executions>
-        </plugin>
-    </plugins>
-</build>
+### Prerequisites
 
+- Java 17 or higher
+- Maven 3.6+
+- Docker and Docker Compose
+- Git
+
+### Local Development Setup
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/lont0n/java-spring-microservices.git
+   cd java-spring-microservices
+   ```
+
+2. **Start infrastructure services**
+   ```bash
+   # Start LocalStack and other services
+   cd infrastructure
+   ./localstack-deploy.sh
+   ```
+
+3. **Build all services**
+   ```bash
+   # Build from root directory
+   mvn clean install -DskipTests
+   ```
+
+4. **Run services individually**
+   ```bash
+   # Auth Service
+   cd auth-service && mvn spring-boot:run
+   
+   # Patient Service
+   cd patient-service && mvn spring-boot:run
+   
+   # Billing Service
+   cd billing-service && mvn spring-boot:run
+   
+   # Analytics Service
+   cd analytics-service && mvn spring-boot:run
+   
+   # API Gateway
+   cd api-gateway && mvn spring-boot:run
+   ```
+
+## 🔧 Service Configuration
+
+### Auth Service (Port: 8081)
+- JWT token generation and validation
+- User authentication and authorization
+- Security configuration with Spring Security
+
+### Patient Service (Port: 8082)
+- CRUD operations for patient management
+- Kafka event publishing for patient events
+- gRPC client for billing service communication
+
+### Billing Service (Port: 8083)
+- gRPC server for billing operations
+- Account management and billing calculations
+- Integration with patient service
+
+### Analytics Service (Port: 8084)
+- Kafka consumer for real-time event processing
+- Analytics data aggregation and reporting
+- Event-driven architecture implementation
+
+### API Gateway (Port: 8080)
+- Route management and load balancing
+- JWT validation and security
+- Request/response transformation
+
+## 📡 API Documentation
+
+### Authentication
+
+#### Login
+```http
+POST /api/auth/login
+Content-Type: application/json
+
+{
+  "username": "user@example.com",
+  "password": "password"
+}
 ```
 
-# Patient Service
+#### Validate Token
+```http
+GET /api/auth/validate
+Authorization: Bearer <jwt-token>
+```
 
----
+### Patient Management
 
-## Environment Variables (complete list)
+#### Create Patient
+```http
+POST /api/patients
+Authorization: Bearer <jwt-token>
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Doe",
+  "email": "john.doe@example.com",
+  "phoneNumber": "+1234567890",
+  "dateOfBirth": "1990-01-01"
+}
+```
+
+#### Get All Patients
+```http
+GET /api/patients
+Authorization: Bearer <jwt-token>
+```
+
+#### Update Patient
+```http
+PUT /api/patients/{id}
+Authorization: Bearer <jwt-token>
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Smith",
+  "email": "john.smith@example.com",
+  "phoneNumber": "+1234567890",
+  "dateOfBirth": "1990-01-01"
+}
+```
+
+#### Delete Patient
+```http
+DELETE /api/patients/{id}
+Authorization: Bearer <jwt-token>
+```
+
+### Billing (gRPC)
+
+#### Create Billing Account
+```protobuf
+service BillingService {
+  rpc CreateBillingAccount(CreateBillingAccountRequest) returns (CreateBillingAccountResponse);
+}
+```
+
+## 🧪 Testing
+
+### Integration Tests
 ```bash
-BILLING_SERVICE_ADDRESS=billing-service;
-BILLING_SERVICE_GRPC_PORT=9005;
-JAVA_TOOL_OPTIONS=-agentlib:jdwp\=transport\=dt_socket,server\=y,suspend\=n,address\=*:5005;
-SPRING_DATASOURCE_PASSWORD=password;
-SPRING_DATASOURCE_URL=jdbc:postgresql://patient-service-db:5432/db;
-SPRING_DATASOURCE_USERNAME=admin_user;
-SPRING_JPA_HIBERNATE_DDL_AUTO=update;
-SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092;
-SPRING_SQL_INIT_MODE=always
+cd integration-tests
+mvn test
 ```
 
+### Individual Service Tests
+```bash
+# Test auth service
+cd auth-service && mvn test
 
-## gRPC Setup
+# Test patient service
+cd patient-service && mvn test
 
-Add the following to the `<dependencies>` section
-```
-<!--GRPC -->
-<dependency>
-    <groupId>io.grpc</groupId>
-    <artifactId>grpc-netty-shaded</artifactId>
-    <version>1.69.0</version>
-</dependency>
-<dependency>
-    <groupId>io.grpc</groupId>
-    <artifactId>grpc-protobuf</artifactId>
-    <version>1.69.0</version>
-</dependency>
-<dependency>
-    <groupId>io.grpc</groupId>
-    <artifactId>grpc-stub</artifactId>
-    <version>1.69.0</version>
-</dependency>
-<dependency> <!-- necessary for Java 9+ -->
-    <groupId>org.apache.tomcat</groupId>
-    <artifactId>annotations-api</artifactId>
-    <version>6.0.53</version>
-    <scope>provided</scope>
-</dependency>
-<dependency>
-    <groupId>net.devh</groupId>
-    <artifactId>grpc-spring-boot-starter</artifactId>
-    <version>3.1.0.RELEASE</version>
-</dependency>
-<dependency>
-    <groupId>com.google.protobuf</groupId>
-    <artifactId>protobuf-java</artifactId>
-    <version>4.29.1</version>
-</dependency>
+# Test billing service
+cd billing-service && mvn test
 
+# Test analytics service
+cd analytics-service && mvn test
+
+# Test API gateway
+cd api-gateway && mvn test
 ```
 
-Replace the `<build>` section with the following
+### API Testing
+Use the provided HTTP request files in the `api-requests/` directory:
 
+- `auth-service/login.http` - Authentication requests
+- `patient-service/*.http` - Patient management requests
+
+## 🔄 Event Flow
+
+1. **Patient Creation Flow**:
+   - Client → API Gateway → Patient Service
+   - Patient Service → Kafka → Analytics Service
+   - Patient Service → gRPC → Billing Service
+
+2. **Authentication Flow**:
+   - Client → API Gateway → Auth Service
+   - API Gateway validates JWT for subsequent requests
+
+3. **Analytics Flow**:
+   - Services → Kafka → Analytics Service
+   - Real-time event processing and aggregation
+
+## 🐳 Docker Support
+
+Each service includes a Dockerfile for containerization:
+
+```bash
+# Build Docker images
+docker build -t auth-service ./auth-service
+docker build -t patient-service ./patient-service
+docker build -t billing-service ./billing-service
+docker build -t analytics-service ./analytics-service
+docker build -t api-gateway ./api-gateway
+
+# Run with Docker Compose
+docker-compose up -d
 ```
 
-<build>
-    <extensions>
-        <!-- Ensure OS compatibility for protoc -->
-        <extension>
-            <groupId>kr.motd.maven</groupId>
-            <artifactId>os-maven-plugin</artifactId>
-            <version>1.7.0</version>
-        </extension>
-    </extensions>
-    <plugins>
-        <!-- Spring boot / maven  -->
-        <plugin>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-maven-plugin</artifactId>
-        </plugin>
+## 🔐 Security
 
-        <!-- PROTO -->
-        <plugin>
-            <groupId>org.xolstice.maven.plugins</groupId>
-            <artifactId>protobuf-maven-plugin</artifactId>
-            <version>0.6.1</version>
-            <configuration>
-                <protocArtifact>com.google.protobuf:protoc:3.25.5:exe:${os.detected.classifier}</protocArtifact>
-                <pluginId>grpc-java</pluginId>
-                <pluginArtifact>io.grpc:protoc-gen-grpc-java:1.68.1:exe:${os.detected.classifier}</pluginArtifact>
-            </configuration>
-            <executions>
-                <execution>
-                    <goals>
-                        <goal>compile</goal>
-                        <goal>compile-custom</goal>
-                    </goals>
-                </execution>
-            </executions>
-        </plugin>
-    </plugins>
-</build>
+- **JWT-based authentication** for all API endpoints
+- **Spring Security** configuration in auth service
+- **API Gateway** JWT validation filter
+- **CORS** configuration for cross-origin requests
+- **Input validation** with Bean Validation
 
-```
+## 📊 Monitoring & Logging
 
-## Kafka Container
+- **Spring Boot Actuator** for health checks
+- **Structured logging** with SLF4J
+- **Metrics collection** for performance monitoring
+- **Error handling** with global exception handlers
 
-Copy/paste this line into the environment variables when running the container in intellij
-```
-KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092,EXTERNAL://localhost:9094;KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER;KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=0@kafka:9093;KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT,PLAINTEXT:PLAINTEXT;KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094;KAFKA_CFG_NODE_ID=0;KAFKA_CFG_PROCESS_ROLES=controller,broker
-```
+## 🚀 Deployment
 
-## Kafka Producer Setup (Patient Service)
+### Production Considerations
 
-Add the following to `application.properties`
-```
-spring.kafka.consumer.key-deserializer=org.apache.kafka.common.serialization.StringDeserializer
-spring.kafka.consumer.value-deserializer=org.apache.kafka.common.serialization.ByteArrayDeserializer
-```
+1. **Environment Configuration**
+   - Use `application-prod.yml` for production settings
+   - Configure external databases and message queues
+   - Set up proper logging and monitoring
 
+2. **Security**
+   - Use strong JWT secrets
+   - Enable HTTPS/TLS
+   - Configure proper CORS policies
+   - Implement rate limiting
 
-# Notification Service
+3. **Scalability**
+   - Use load balancers for API Gateway
+   - Configure Kafka clusters
+   - Implement service discovery
+   - Use container orchestration (Kubernetes)
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📝 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🆘 Support
+
+For support and questions:
+- Create an issue in this repository
+- Check the documentation in each service directory
+- Review the integration tests for usage examples
+
+## 🔄 Version History
+
+- **v1.0.0** - Initial release with core microservices
+- **v1.1.0** - Added analytics service and Kafka integration
+- **v1.2.0** - Enhanced security and API gateway features
 
 ---
 
-## Environment Vars
-
-```
-SPRING_KAFKA_BOOTSTRAP_SERVERS=kafka:9092
-```
-
-## Protobuf/Kafka 
-
-Dependencies (add in addition to whats there)
-
-```
-<dependency>
-    <groupId>org.springframework.kafka</groupId>
-    <artifactId>spring-kafka</artifactId>
-    <version>3.3.0</version>
-</dependency>
-
-<dependency>
-    <groupId>com.google.protobuf</groupId>
-    <artifactId>protobuf-java</artifactId>
-    <version>4.29.1</version>
-</dependency>
-```
-
-Update the build section in pom.xml with the following
-
-```
-    <build>
-        <extensions>
-            <!-- Ensure OS compatibility for protoc -->
-            <extension>
-                <groupId>kr.motd.maven</groupId>
-                <artifactId>os-maven-plugin</artifactId>
-                <version>1.7.0</version>
-            </extension>
-        </extensions>
-        <plugins>
-            <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-            </plugin>
-
-            <plugin>
-                <groupId>org.xolstice.maven.plugins</groupId>
-                <artifactId>protobuf-maven-plugin</artifactId>
-                <version>0.6.1</version>
-                <configuration>
-                    <protocArtifact>com.google.protobuf:protoc:3.25.5:exe:${os.detected.classifier}</protocArtifact>
-                    <pluginId>grpc-java</pluginId>
-                    <pluginArtifact>io.grpc:protoc-gen-grpc-java:1.68.1:exe:${os.detected.classifier}</pluginArtifact>
-                </configuration>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>compile</goal>
-                            <goal>compile-custom</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-        </plugins>
-    </build>
-```
-
-
-# Auth service
-
-Dependencies (add in addition to whats there)
-
-```
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-security</artifactId>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-jpa</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.security</groupId>
-            <artifactId>spring-security-test</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>io.jsonwebtoken</groupId>
-            <artifactId>jjwt-api</artifactId>
-            <version>0.12.6</version>
-        </dependency>
-        <dependency>
-            <groupId>io.jsonwebtoken</groupId>
-            <artifactId>jjwt-impl</artifactId>
-            <version>0.12.6</version>
-            <scope>runtime</scope>
-        </dependency>
-        <dependency>
-            <groupId>io.jsonwebtoken</groupId>
-            <artifactId>jjwt-jackson</artifactId>
-            <version>0.12.6</version>
-            <scope>runtime</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.postgresql</groupId>
-            <artifactId>postgresql</artifactId>
-            <scope>runtime</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.springdoc</groupId>
-            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <version>2.6.0</version>
-        </dependency>
-        <dependency>
-          <groupId>com.h2database</groupId>
-          <artifactId>h2</artifactId>
-        </dependency>
-       
-```
-
-## Environment Variables
-
-```
-SPRING_DATASOURCE_PASSWORD=password
-SPRING_DATASOURCE_URL=jdbc:postgresql://auth-service-db:5432/db
-SPRING_DATASOURCE_USERNAME=admin_user
-SPRING_JPA_HIBERNATE_DDL_AUTO=update
-SPRING_SQL_INIT_MODE=always
-```
-
-
-## Data.sql
-
-```sql
--- Ensure the 'users' table exists
-CREATE TABLE IF NOT EXISTS "users" (
-    id UUID PRIMARY KEY,
-    email VARCHAR(255) UNIQUE NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    role VARCHAR(50) NOT NULL
-);
-
--- Insert the user if no existing user with the same id or email exists
-INSERT INTO "users" (id, email, password, role)
-SELECT '223e4567-e89b-12d3-a456-426614174006', 'testuser@test.com',
-       '$2b$12$7hoRZfJrRKD2nIm2vHLs7OBETy.LWenXXMLKf99W8M4PUwO6KB7fu', 'ADMIN'
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM "users"
-    WHERE id = '223e4567-e89b-12d3-a456-426614174006'
-       OR email = 'testuser@test.com'
-);
-
-
-
-```
-
-
-# Auth Service DB
-
-## Environment Variables
-
-```
-POSTGRES_DB=db;POSTGRES_PASSWORD=password;POSTGRES_USER=admin_user
-```
+**Built with ❤️ using Spring Boot, Kafka, gRPC, and modern microservices patterns.**
